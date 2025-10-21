@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CinePedia - Inicio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .tab-button {
+            flex: 1;
+            padding: 12px;
+            background: #e9ecef;
+            color: #495057;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+        
+        .tab-button.active {
+            background: #007bff;
+            color: white;
+        }
+        
+        .tab-button:hover:not(.active) {
+            background: #dee2e6;
+        }
+        
+        .form-container {
+            display: none;
+        }
+        
+        .form-container.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 1em;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            font-size: 1em;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        button[type="submit"]:hover {
+            background: #0056b3;
+        }
+        
+        .flash {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 3px;
+        }
+        
+        .flash.exito {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .flash.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .links {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .links a {
+            display: inline-block;
+            margin: 0 10px;
+            color: #007bff;
+            text-decoration: none;
+        }
+        
+        .links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 CinePedia</h1>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Pestañas -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="showForm('login')">Iniciar Sesión</button>
+            <button class="tab-button" onclick="showForm('registro')">Registrarse</button>
+        </div>
+        
+        <!-- Formulario de Login -->
+        <div id="login-form" class="form-container active">
+            <form action="/usuarios/procesar_login" method="POST">
+                <div class="form-group">
+                    <label for="login-email">Correo electrónico:</label>
+                    <input type="email" id="login-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Contraseña:</label>
+                    <input type="password" id="login-password" name="password" required>
+                </div>
+                <button type="submit">Iniciar Sesión</button>
+            </form>
+        </div>
+        
+        <!-- Formulario de Registro -->
+        <div id="registro-form" class="form-container">
+            <form action="/usuarios/procesar_registro" method="POST">
+                <div class="form-group">
+                    <label for="registro-nombre">Nombre completo:</label>
+                    <input type="text" id="registro-nombre" name="nombre" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label for="registro-apellido">Apellido:</label>
+                    <input type="text" id="registro-apellido" name="apellido" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label for="registro-email">Correo electrónico:</label>
+                    <input type="email" id="registro-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="registro-password">Contraseña:</label>
+                    <input type="password" id="registro-password" name="password" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="registro-password-confirm">Confirmar contraseña:</label>
+                    <input type="password" id="registro-password-confirm" name="password_confirm" required minlength="6">
+                </div>
+                <button type="submit">Registrarse</button>
+            </form>
+        </div>
+        
+        <div class="links">
+            <a href="/peliculas/cine">Ver películas</a>
+        </div>
+    </div>
+    
+    <script>
+        function showForm(formType) {
+            // Ocultar ambos formularios
+            document.getElementById('login-form').classList.remove('active');
+            document.getElementById('registro-form').classList.remove('active');
+            
+            // Desactivar ambos botones
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // Mostrar el formulario seleccionado
+            if (formType === 'login') {
+                document.getElementById('login-form').classList.add('active');
+                buttons[0].classList.add('active');
+            } else {
+                document.getElementById('registro-form').classList.add('active');
+                buttons[1].classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
